@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
 
 dotenv.config();
 
@@ -9,6 +10,8 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
+
+app.use(express.static(path.join(__dirname, '../frontend')));
 
 const WEBHOOK_URL = process.env.WEBHOOK_URL;
 const WEBHOOK_TODO = process.env.WEBHOOK_TODO;
@@ -103,6 +106,10 @@ app.post('/api/todo', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`✓ Backend corriendo en http://localhost:${PORT}`);
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../frontend/index.html'));
+});
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`✓ Servidor corriendo en puerto ${PORT}`);
 });

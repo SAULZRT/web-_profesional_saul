@@ -290,7 +290,8 @@ if (projectForm) {
         let response;
 
         try {
-          response = await fetch('http://localhost:3000/api/proposal', {
+          const apiUrl = `${window.location.origin}/api/proposal`;
+          response = await fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
