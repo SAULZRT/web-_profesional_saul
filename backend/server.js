@@ -61,6 +61,51 @@ app.post('/api/proposal', async (req, res) => {
   }
 });
 
+app.post('/api/contact', async (req, res) => {
+  try {
+    const { name, email, phone, message } = req.body;
+
+    if (!name || !email || !message) {
+      return res.status(400).json({ error: 'Datos incompletos' });
+    }
+
+    const timestamp = new Date().toLocaleString('es-ES', { 
+      timeZone: 'Europe/Madrid',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+
+    const response = await fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        embeds: [{
+          title: '📨 Nuevo Mensaje de Contacto',
+          description: message,
+          color: 0x00ffff,
+          fields: [
+            { name: '👤 Nombre', value: name, inline: true },
+            { name: '📧 Email', value: email, inline: true },
+            { name: '📱 Teléfono', value: phone || 'No proporcionado', inline: true },
+            { name: '💬 Mensaje', value: message, inline: false }
+          ],
+          footer: { text: `DarKlinca Services | ${timestamp}` }
+        }]
+      })
+    });
+
+    if (!response.ok) throw new Error('Discord error');
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al enviar' });
+  }
+});
+
 app.post('/api/todo', async (req, res) => {
   try {
     const { title, category, priority } = req.body;

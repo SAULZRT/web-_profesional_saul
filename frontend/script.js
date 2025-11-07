@@ -348,62 +348,15 @@ if (form) {
       }
 
       try {
-        const discordWebhook = atob('aHR0cHM6Ly9kaXNjb3JkYXBwLmNvbS9hcGkvd2ViaG9va3MvMTQzNjAzNjAxODk1MTI5NTA5Ni8tYklwcWpFTkZlY3RyYWctSFpzc21kTW0wTnc4Y2Nxa3FqNk8xM09WMk5mcGZRaWRpQVk4SzFNWW82UkhvVXViQXgzdA==');
-        
-        if (!discordWebhook) {
-          throw new Error('Webhook URL inválido');
-        }
-
-        const timestamp = new Date().toLocaleString('es-ES', { 
-          timeZone: 'Europe/Madrid',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
-        });
-
-        const payload = {
-          embeds: [{
-            title: '📨 Nuevo Mensaje de Contacto',
-            description: message || 'Sin descripción',
-            color: 0x00ffff,
-            fields: [
-              {
-                name: '👤 Nombre',
-                value: name || 'No proporcionado',
-                inline: true
-              },
-              {
-                name: '📧 Email',
-                value: email || 'No proporcionado',
-                inline: true
-              },
-              {
-                name: '📱 Teléfono',
-                value: phone || 'No proporcionado',
-                inline: true
-              },
-              {
-                name: '💬 Mensaje Completo',
-                value: message || 'Sin mensaje',
-                inline: false
-              }
-            ],
-            footer: {
-              text: `DarKlinca Services | ${timestamp}`
-            },
-            timestamp: new Date().toISOString()
-          }]
-        };
-
-        const response = await fetch(discordWebhook, {
+        const response = await fetch(`${window.location.origin}/api/contact`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(payload),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            email,
+            phone,
+            message
+          }),
           signal: AbortSignal.timeout(10000)
         });
 
